@@ -2283,6 +2283,13 @@ function startBattle(si,di){
   for(var i=0;i<cnt;i++){ var t=types[i%types.length];
     var prof=ENEMY_PROFILES[t.art]||null;
     var hpB=26+si*14+di*10+Math.floor(Math.random()*8);
+    /* 終盤の敵HP底上げ（2026-11-29）：ステージ3以降は深度が深いほど追加HPを上乗せする。
+       従来式ではステージ4・深度4で98〜105しかなく、終盤の味方（攻撃70〜99）だと
+       第1段階の技（約102ダメージ）や奥義（約211）で通常の敵まで一撃だったため。
+       底上げ後はステージ4・深度4で166〜173（高速型ザリガニは×0.9で約150〜156）となり、
+       攻撃75前後の現実的な終盤ビルドでは上位技でも2ヒット、奥義でも通常敵は2ヒットが目安。
+       序盤（ステージ1〜2）は従来どおり。 */
+    if(si>=2) hpB+=(si-1)*(10+di*8);
     var atkB=8+si*3+di*2, defB=4+si*2+di, spdB=6+Math.floor(Math.random()*6)+si*2+di;
     var hp=prof&&prof.hpMult?Math.max(1,Math.round(hpB*prof.hpMult)):hpB;
     var atk=prof&&prof.atkMult?Math.max(1,Math.round(atkB*prof.atkMult)):atkB;
