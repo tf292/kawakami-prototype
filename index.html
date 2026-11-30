@@ -621,7 +621,7 @@ var GODS = {
     role:"単体火力・守りと蘇生", desc:"水が減った枯れ川の神様。正義感が強く、まっすぐな剣のような技を使う。守りと蘇生にも長ける。"},
   akayu:{ name:"赤湯川の神", short:"赤湯川", face:"🦊", color:"#b6503f", bg:"#f7e3da",
     titles:["赤湯川の神","湯けむりの赤湯川の神","源泉かけ流しの赤湯川の神"],
-    role:"範囲攻撃・持続回復", desc:"温泉の熱を持つ泣き虫の神様。みんなのために、自分が焦げても踏み込む。範囲技と持続回復が得意。奥義「焦涙熱波」は威力230%・使用後1巡 自分の防御-50%の諸刃の技。"}
+    role:"範囲攻撃・持続回復", desc:"温泉の熱を持つ泣き虫の神様。みんなのために、自分が焦げても踏み込む。範囲技と持続回復が得意。奥義「焦涙熱波」は威力190%・使用後1巡 自分の防御-50%の諸刃の技。"}
 };
 var STAGES = [
   {name:"ステージ1 村はずれの浅瀬", diff:"弱い", loot:[
@@ -680,56 +680,56 @@ var STG = [1,2,2,3,3,3,4,4,5];
 var STG_REQ = {2:6,3:10,4:14,5:16};
 var SKILLS = {
 dobu:{
- water:[SK("水流弾",2,"d",110,"s",3),SK("波うち",4,"d",90,"self",2),SK("うずまき",4,"d",80,"s",2,{pull:1}),
-  SK("波状うち",6,"d",130,"line",2),SK("荒波うち",7,"d",150,"s",1),SK("うずしお",7,"d",90,"area",4,{pull:1}),
-  SK("怒涛うち",9,"d",170,"line",3),SK("深淵の渦",10,"d",140,"area",4,{push:1}),SK("万波",14,"d",220,"all",0)],
- life:[SK("癒しの雫",3,"h",35,"s",3),SK("命の芽吹き",4,"h",20,"s",3,{hot:1}),SK("癒しの雨",5,"h",20,"self",2),
+ water:[SK("水流弾",2,"d",100,"s",3),SK("波うち",4,"d",90,"crossS",2),SK("うずまき",4,"d",120,"s",2,{pull:1}),
+  SK("波状うち",6,"d",140,"line",2),SK("荒波うち",7,"d",150,"s",1),SK("うずしお",7,"d",110,"area",4,{pull:1}),
+  SK("怒涛うち",9,"d",170,"line",3),SK("深淵の渦",10,"d",140,"cross",4,{push:1,arm:2}),SK("万波",14,"d",190,"all",0)],
+ life:[SK("癒しの雫",3,"h",35,"s",3),SK("命の芽吹き",4,"h",20,"s",3,{hot:1}),SK("癒しの雨",5,"h",20,"crossS",2),
   SK("若葉の守り",5,"b",0,"s",3,{shield:20}),SK("命の若木",6,"h",20,"all",0),SK("命の雨",7,"h",35,"self",3),
   SK("御神木の守り",8,"b",0,"all",0,{shield:20}),SK("蘇りの雨",10,"h",20,"self",2,{revive:25}),SK("生命の泉",13,"h",60,"all",0,{revive:50})],
- res:[SK("石つぶて",2,"d",100,"s",3),SK("竹槍投げ",3,"d",110,"s",3),SK("石の連投",4,"d",70,"s",4,{hits:2}),
-  SK("爆弾投げ",5,"d",110,"area",4),SK("落石",5,"d",120,"s",4),SK("柵固め",6,"b",0,"all",0,{buff:{def:10},bt:2}),
-  SK("雷鳴玉",7,"d",150,"area",4),SK("石の雨",8,"d",100,"self",3),SK("岩雪崩",12,"d",190,"line",3)],
+ res:[SK("石つぶて",2,"d",100,"s",3),SK("竹槍投げ",3,"d",120,"s",3),SK("石の連投",4,"d",70,"s",4,{hits:2}),
+  SK("爆弾投げ",5,"d",110,"area",4),SK("落石",5,"d",150,"s",4),SK("柵固め",6,"b",0,"all",0,{buff:{def:10},bt:2}),
+  SK("雷鳴玉",7,"d",140,"area",4),SK("石の雨",8,"d",105,"self",3),SK("岩雪崩",12,"d",225,"line",3)],
  comp:[
   SK("清流の恵み",6,"h",20,"all",0,{pair:["water","life"],cs:1,buff:{atk:10},bt:1}),
   SK("本流の恵み",11,"h",35,"all",0,{pair:["water","life"],cs:2,buff:{atk:15,def:15},bt:2}),
-  SK("水門の裁き",7,"d",150,"line",3,{pair:["water","res"],cs:1}),
+  SK("水門の裁き",7,"d",145,"line",3,{pair:["water","res"],cs:1}),
   SK("水門の鉄槌",12,"d",200,"line",3,{pair:["water","res"],cs:2,push:1}),
   SK("実りの加護",6,"h",20,"all",0,{pair:["life","res"],cs:1,buff:{def:15},bt:2}),
   SK("豊穣の加護",11,"b",0,"all",0,{pair:["life","res"],cs:2,buff:{atk:15,def:15,spd:15},bt:2})]
 },
 kare:{
- water:[SK("清流の剣",2,"d",120,"s",1),SK("真っ直ぐな斬撃",4,"d",100,"line",2),SK("一点の雫",4,"d",100,"s",3,{debuff:{def:-10},bt:2}),
-  SK("清流の太刀",6,"d",140,"s",1),SK("貫く流れ",7,"d",130,"line",3),SK("渇きの渦",7,"d",90,"area",4,{debuff:{atk:-10},bt:2}),
-  SK("正義の太刀",9,"d",180,"s",1),SK("裁きの直流",10,"d",150,"line",4),SK("一筋の奔流",14,"d",200,"line",8)],
+ water:[SK("清流の剣",2,"d",100,"s",1),SK("真っ直ぐな斬撃",4,"d",115,"line",2),SK("一点の雫",4,"d",120,"s",3,{debuff:{def:-10},bt:2}),
+  SK("清流の太刀",6,"d",150,"s",1),SK("貫く流れ",7,"d",135,"line",3),SK("渇きの渦",7,"d",130,"cross",4,{debuff:{atk:-10},bt:2,arm:1}),
+  SK("正義の太刀",9,"d",190,"s",1),SK("裁きの直流",10,"d",165,"line",4),SK("一筋の奔流",14,"d",160,"line",8)],
  life:[SK("癒しの剣",3,"dh",100,"s",1,{healLow:20}),SK("守りの雫",4,"hb",20,"s",3,{buff:{def:10},bt:2}),SK("渇きを癒す雨",5,"h",20,"self",2),
-  SK("誓いの守り",5,"b",0,"s",3,{shield:25}),SK("恵みの剣",6,"dh",90,"s",1,{healAll:20}),SK("蘇りの雫",7,"rev",10,"s",3),
+  SK("誓いの守り",5,"b",0,"s",3,{shield:25}),SK("恵みの剣",6,"dh",150,"s",1,{healAll:20}),SK("蘇りの雫",7,"rev",10,"s",3),
   SK("守護の誓い",8,"b",0,"all",0,{shield:15,bt:2}),SK("命の源",10,"rev",50,"s",3,{buff:{def:15},bt:2}),SK("源流の加護",13,"h",35,"all",0,{revive:25})],
- res:[SK("川床の石",2,"d",100,"s",3),SK("地割れ",3,"d",100,"line",2),SK("石の壁",4,"b",0,"s",3,{buff:{def:20},bt:2}),
-  SK("岩の投擲",5,"d",120,"s",3),SK("乾いた地鳴り",5,"d",100,"area",4,{debuff:{spd:-10},bt:2}),SK("川床固め",6,"b",0,"all",0,{buff:{def:10},bt:2}),
-  SK("岩盤割り",7,"d",160,"s",1),SK("地鳴りの連鎖",8,"d",90,"line",3),SK("大地の割れ目",12,"d",180,"line",3,{debuff:{def:-15},bt:2})],
+ res:[SK("川床の石",2,"d",100,"s",3),SK("地割れ",3,"d",115,"line",2),SK("石の壁",4,"b",0,"s",3,{buff:{def:20},bt:2}),
+  SK("岩の投擲",5,"d",150,"s",3),SK("乾いた地鳴り",5,"d",110,"crossS",2,{debuff:{spd:-10},bt:2}),SK("川床固め",6,"b",0,"all",0,{buff:{def:10},bt:2}),
+  SK("岩盤割り",7,"d",190,"s",1),SK("地鳴りの連鎖",8,"d",170,"line",3),SK("大地の割れ目",12,"d",225,"line",3,{debuff:{def:-15},bt:2})],
  comp:[
   SK("清き誓い",6,"h",20,"all",0,{pair:["water","life"],cs:1,buff:{def:10},bt:1}),
   SK("誓いの本流",11,"h",35,"all",0,{pair:["water","life"],cs:2,shield:15,bt:2}),
-  SK("川床の裁き",7,"d",140,"line",3,{pair:["water","res"],cs:1,debuff:{def:-10},bt:2}),
-  SK("裁きの地割れ",12,"d",190,"line",4,{pair:["water","res"],cs:2}),
+  SK("川床の裁き",7,"d",120,"cross",3,{pair:["water","res"],cs:1,debuff:{def:-10},bt:2,arm:2}),
+  SK("裁きの地割れ",12,"d",165,"cross",4,{pair:["water","res"],cs:2,arm:2}),
   SK("大地の加護",6,"b",0,"all",0,{pair:["life","res"],cs:1,buff:{def:20},bt:2}),
   SK("豊かな大地",11,"h",20,"all",0,{pair:["life","res"],cs:2,buff:{atk:15,def:15},bt:2})]
 },
 akayu:{
- water:[SK("熱湯のしぶき",2,"d",110,"s",3),SK("湯けむり",4,"d",70,"self",2,{debuff:{atk:-10},bt:2}),SK("熱々の雫",4,"d",100,"s",4),
-  SK("沸騰うち",6,"d",120,"self",2),SK("間欠泉",7,"d",160,"area",4),SK("蒸気の渦",7,"d",80,"area",4,{debuff:{def:-10},bt:2}),
-  SK("湯滝",9,"d",160,"area",4),SK("蒸気の本流",10,"d",150,"line",3),SK("焦涙熱波",14,"d",230,"all",0,{selfDef:-50})],
- life:[SK("湯の癒し",3,"h",35,"s",3),SK("湯けむりの癒し",4,"h",20,"s",3,{hot:1}),SK("温泉の雨",5,"h",20,"self",2),
+ water:[SK("熱湯のしぶき",2,"d",85,"crossS",1),SK("湯けむり",4,"d",90,"crossS",2,{debuff:{atk:-10},bt:2}),SK("熱々の雫",4,"d",120,"s",4),
+  SK("沸騰うち",6,"d",100,"self",2),SK("間欠泉",7,"d",110,"area",4),SK("蒸気の渦",7,"d",110,"cross",4,{debuff:{def:-10},bt:2,arm:2}),
+  SK("湯滝",9,"d",140,"area",4),SK("蒸気の本流",10,"d",170,"line",3),SK("焦涙熱波",14,"d",190,"all",0,{selfDef:-50})],
+ life:[SK("湯の癒し",3,"h",35,"s",3),SK("湯けむりの癒し",4,"h",20,"crossS",2,{hot:1}),SK("温泉の雨",5,"h",20,"self",2),
   SK("湯気の守り",5,"hb",20,"s",3,{shield:20}),SK("命の温泉",6,"h",20,"all",0,{hot:1}),SK("湯の雨",7,"h",35,"self",3),
   SK("源泉の守り",8,"b",0,"all",0,{shield:20}),SK("源泉かけ流し",10,"h",35,"all",0,{hot:1}),SK("極楽の湯",13,"h",60,"all",0,{hot:1})],
- res:[SK("熱石つぶて",2,"d",100,"s",3),SK("蒸気玉",3,"d",90,"s",3,{debuff:{atk:-10},bt:2}),SK("熱々の連投",4,"d",70,"s",4,{hits:2}),
+ res:[SK("熱石つぶて",2,"d",100,"s",3),SK("蒸気玉",3,"d",120,"s",3,{debuff:{atk:-10},bt:2}),SK("熱々の連投",4,"d",70,"s",4,{hits:2}),
   SK("温泉玉",5,"hb",20,"s",3,{buff:{def:10},bt:2}),SK("熱石の雨",5,"d",110,"area",4),SK("湯煙固め",6,"b",0,"all",0,{buff:{def:10},bt:2}),
-  SK("噴石",7,"d",150,"area",4),SK("蒸気の壁",8,"d",100,"self",3,{debuff:{atk:-15},bt:2}),SK("地熱の噴出",12,"d",190,"line",3)],
+  SK("噴石",7,"d",140,"area",4),SK("蒸気の壁",8,"d",105,"self",3,{debuff:{atk:-15},bt:2}),SK("地熱の噴出",12,"d",225,"line",3)],
  comp:[
   SK("湯の恵み",6,"h",20,"all",0,{pair:["water","life"],cs:1,hot:1}),
   SK("かけ流しの恵み",11,"h",35,"all",0,{pair:["water","life"],cs:2,shield:15,bt:2}),
-  SK("間欠泉の裁き",7,"d",150,"area",4,{pair:["water","res"],cs:1}),
-  SK("噴き上がる源泉",12,"d",190,"area",4,{pair:["water","res"],cs:2}),
+  SK("間欠泉の裁き",7,"d",120,"area",4,{pair:["water","res"],cs:1}),
+  SK("噴き上がる源泉",12,"d",165,"area",4,{pair:["water","res"],cs:2}),
   SK("湯治の加護",6,"h",20,"all",0,{pair:["life","res"],cs:1,buff:{def:15},bt:2}),
   SK("極楽の加護",11,"h",35,"all",0,{pair:["life","res"],cs:2,buff:{atk:15,def:15},bt:2})]
 }};
@@ -974,6 +974,8 @@ function rangeLabel(sk){
   if(sk.r==="self") return "周囲"+sk.rng+"マス";
   if(sk.r==="line") return sk.rng>=8?"前方直線全体":"前方直線"+sk.rng+"マス";
   if(sk.r==="area") return "指定マス中心3×3";
+  if(sk.r==="crossS") return "十字・"+(sk.rng>=2?"大":"小")+"（自身中心）";
+  if(sk.r==="cross") return "十字・"+((sk.arm||1)>=2?"大":"小")+"（対象中心）";
   return "全体";
 }
 function paramName2(k){ return {atk:"攻撃",def:"防御",spd:"素早さ",hp:"HP",mp:"神力"}[k]||k; }
@@ -2320,6 +2322,10 @@ function unitAt(x,y){ var u=null; allUnits().forEach(function(w){ if(w.alive&&w.
 /* 蘇生・単体回復の対象取得専用：戦闘不能者も引ける（同マスに生存者がいる場合は戦闘不能者を優先）。unitAt() の生存者フィルタは占有・移動判定用に変更しない */
 function unitAtIncludingDead(x,y){ var dead=null, any=null; allUnits().forEach(function(w){ if(w.x===x&&w.y===y){ any=w; if(!w.alive) dead=w; } }); return dead||any; }
 function dist(a,b){ return Math.abs(a.x-b.x)+Math.abs(a.y-b.y); }
+/* 十字パターン判定：中心(cx,cy)から上下左右4方向へ arm マス（小=1で5マス／大=2で9マス） */
+function inCross(cx,cy,arm,x,y){ var dx=Math.abs(x-cx), dy=Math.abs(y-cy); return (dx===0&&dy<=arm)||(dy===0&&dx<=arm); }
+/* 対象中心の範囲技の形判定：area=指定マス中心3×3、cross=対象中心の十字（腕の長さは sk.arm） */
+function inSkillShape(sk,cx,cy,x,y){ if(sk.r==="cross") return inCross(cx,cy,sk.arm||1,x,y); return Math.abs(x-cx)<=1&&Math.abs(y-cy)<=1; }
 function effStat(u,stat){
   var v=u[stat]; var pct=0;
   u.buffs.forEach(function(b){ if(b.stat===stat) pct+=b.pct; });
@@ -2542,7 +2548,7 @@ function chooseSkill(cat,idx){
   if(u.mp<sk.mp){ toast("神力が足りません"); return; }
   B.actFrom="action";
   B.pendingSkill={cat:cat,idx:idx,sk:sk}; B.showSkills=false; B.confirm=null; B.predict=null; /* B.preMove は残す：対象選択から「もどる」で行動メニューへ戻り、そこからキャンセルで移動を巻き戻せる */
-  if(sk.r==="all"||sk.r==="self"){ executeSkill(null,null); return; }
+  if(sk.r==="all"||sk.r==="self"||sk.r==="crossS"){ executeSkill(null,null); return; }
   B.mode="target";
   if(sk.r==="s"){
     if(sk.k==="d"||sk.k==="dh") B.targets=B.foes.filter(function(f){return f.alive&&dist(u,f)<=sk.rng;});
@@ -2550,7 +2556,7 @@ function chooseSkill(cat,idx){
     else B.targets=B.allies.filter(function(a){ return a.alive&&dist(u,a)<=sk.rng; });
   } else if(sk.r==="line"){
     B.targets=[]; for(var d=1;d<=sk.rng;d++){ [[d,0],[-d,0],[0,d],[0,-d]].forEach(function(o){ var x=u.x+o[0],y=u.y+o[1]; if(inBoard(x,y)) B.targets.push({x:x,y:y,cell:true}); }); }
-  } else if(sk.r==="area"){
+  } else if(sk.r==="area"||sk.r==="cross"){
     B.targets=[]; for(var x=0;x<COLS;x++)for(var y=0;y<ROWS;y++){ if(Math.abs(x-u.x)+Math.abs(y-u.y)<=sk.rng) B.targets.push({x:x,y:y,cell:true}); }
   }
   if(sk.r==="s"&&!B.targets.length){ toast("範囲内に目標がいません"); B.pendingSkill=null; B.mode="action"; B.targets=[]; }
@@ -2571,6 +2577,8 @@ function executeSkill(tx,ty){
     else if(sk.r==="all") targets=foesAlive();
     else if(sk.r==="line"){ var dx=Math.sign(tx-u.x), dy=Math.sign(ty-u.y); for(var d=1;d<=sk.rng;d++){ var t2=unitAt(u.x+dx*d,u.y+dy*d); if(t2&&t2.side==="e") targets.push(t2); } }
     else if(sk.r==="area"){ targets=foesAlive().filter(function(f){return Math.abs(f.x-tx)<=1&&Math.abs(f.y-ty)<=1;}); }
+    else if(sk.r==="crossS"){ targets=foesAlive().filter(function(f){return inCross(u.x,u.y,sk.rng,f.x,f.y);}); }
+    else if(sk.r==="cross"){ targets=foesAlive().filter(function(f){return inCross(tx,ty,sk.arm||1,f.x,f.y);}); }
     if(!targets.length) blog("…しかし当たらなかった");
     targets.forEach(function(t){ var hits=sk.hits||1; for(var h=0;h<hits;h++){ if(t.alive) dealDamage(u,t,sk.v,sk); } });
     if(sk.k==="dh"){
@@ -2583,6 +2591,8 @@ function executeSkill(tx,ty){
     else if(sk.r==="self") at=B.allies.filter(function(a){return dist(u,a)<=sk.rng;});
     else if(sk.r==="all") at=B.allies.slice();
     else if(sk.r==="area") at=B.allies.filter(function(a){return Math.abs(a.x-tx)<=1&&Math.abs(a.y-ty)<=1;});
+    else if(sk.r==="crossS") at=B.allies.filter(function(a){return inCross(u.x,u.y,sk.rng,a.x,a.y);});
+    else if(sk.r==="cross") at=B.allies.filter(function(a){return inCross(tx,ty,sk.arm||1,a.x,a.y);});
     at.forEach(function(a){ healUnit(u,a,sk.v,sk); applyBuffsTo(a,sk); });
     if(sk.revive){ B.allies.forEach(function(a){ if(!a.alive){ if(sk.r==="all"||(sk.r==="self"&&dist(u,a)<=sk.rng)) healUnit(u,a,0,sk); } }); }
   } else if(sk.k==="b"){
@@ -2881,7 +2891,7 @@ function renderBattle(){
     var isTgt=B.targets.some(function(tt){return tt.x===x&&tt.y===y;});
     var isMoveCell = B.mode==="move" && B.targets.indexOf(x+","+y)>=0;
     var blocked = isBlockedTile(x,y) && !u;
-    var inConfirm = B.confirm && Math.abs(x-B.confirm.x)<=1 && Math.abs(y-B.confirm.y)<=1;
+    var inConfirm = B.confirm && B.pendingSkill && inSkillShape(B.pendingSkill.sk, B.confirm.x, B.confirm.y, x, y);
     var cls="iso-cell t-"+TERRAIN[tIdx(x,y)];
     if(isMoveCell) cls+=" is-move"; else if((isTgt&&B.mode==="target")||inConfirm) cls+=" is-target";
     if(blocked) cls+=" is-blocked";
@@ -3045,14 +3055,14 @@ function renderBattle(){
     var rowsHtml="";
     B.foes.forEach(function(f){
       if(!f.alive) return;
-      if(Math.abs(f.x-B.confirm.x)<=1 && Math.abs(f.y-B.confirm.y)<=1){
+      if(inSkillShape(sk3, B.confirm.x, B.confirm.y, f.x, f.y)){
         var dmg=previewDamage(src,f,sk3.v)*(sk3.hits||1);
         var after=Math.max(0,f.hp-dmg);
         rowsHtml+='<div class="bp-row"><div class="r1"><span>'+esc(f.name)+(terrainAt(f.x,f.y)==="water"?' <span style="color:#7ec8ff;font-size:calc(var(--k)*11);font-weight:800">浅瀬 防御+15%</span>':"")+'</span><span>HP '+f.hp+' → '+after+'</span></div><div class="bp-bar"><i style="width:'+Math.round(after/f.maxhp*100)+'%"></i><s style="width:'+Math.round((f.hp-after)/f.maxhp*100)+'%"></s></div><div>ダメージ '+dmg+'（命中 '+hitChance(src,f)+'%・高さ'+heightAt(src.x,src.y)+'→'+heightAt(f.x,f.y)+'・'+facingLabel(src,f)+'）</div></div>';
       }
     });
     if(!rowsHtml) rowsHtml='<div class="bp-row">範囲内に敵はいません</div>';
-    predict='<div class="b-predict"><div class="bp-t">攻撃予測</div><div class="bp-name">'+esc(sk3.n)+'<span class="bp-cost">消費神力 '+sk3.mp+'</span><span style="font-size:calc(var(--k)*12);color:#b9cdc2">範囲：3×3</span></div>'
+    predict='<div class="b-predict"><div class="bp-t">攻撃予測</div><div class="bp-name">'+esc(sk3.n)+'<span class="bp-cost">消費神力 '+sk3.mp+'</span><span style="font-size:calc(var(--k)*12);color:#b9cdc2">範囲：'+esc(rangeLabel(sk3))+'</span></div>'
      +rowsHtml+'<div class="bp-btns"><button class="btn gold" id="btn-confirm-ok">決定する</button><button class="btn ghost" id="btn-confirm-no" style="background:transparent;color:#eef3e6;border-color:rgba(120,200,210,.6)">やめる</button></div></div>';
   }
   /* 戦闘予測パネル（通常攻撃・単体技）：範囲技の確認パネルとは排他 */
@@ -3164,7 +3174,7 @@ function onCellTap(x,y){
       if(B.pendingSkill){
         var ok=B.targets.some(function(t){return t.x===x&&t.y===y;});
         if(ok){
-          if(B.pendingSkill.sk.r==="area" && !B.confirm){ B.confirm={x:x,y:y}; renderBattle(); return; }
+          if((B.pendingSkill.sk.r==="area"||B.pendingSkill.sk.r==="cross") && !B.confirm){ B.confirm={x:x,y:y}; renderBattle(); return; }
           if(B.pendingSkill.sk.r==="s"){ B.predict={kind:"skill",x:x,y:y}; renderBattle(); return; } /* 単体技は実行前に戦闘予測パネルを出す */
           executeSkill(x,y);
         }
