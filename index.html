@@ -87,6 +87,11 @@ img.scene-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .btn.red{background:var(--red);border-color:#7e3527}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.sm{padding:calc(var(--k)*7) calc(var(--k)*12);font-size:calc(var(--k)*13);min-height:36px}
+/* ---------- 演出強化：タッチ感（押した瞬間の沈み込み＋明るさ） ---------- */
+.btn,.cmd-btn,.bm-btn,.navbtn,.map-go,.depth-btn,.b-move-back{transition:transform 80ms ease,filter 80ms ease,background-color 80ms ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active,.cmd-btn:active,.bm-btn:active,.navbtn:active,.map-go:active,.depth-btn:active,.b-move-back:active{transform:translateY(1px) scale(.98);filter:brightness(1.12)}
+.btn:disabled:active,.bm-btn:disabled:active,.depth-btn:disabled:active,.map-go:disabled:active{transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){.btn,.cmd-btn,.bm-btn,.navbtn,.map-go,.depth-btn,.b-move-back{transition:none}}
 .row{display:flex;flex-wrap:wrap;gap:calc(var(--k)*8);align-items:center}
 .spread{justify-content:space-between}
 .itemcard{border:1px solid var(--line);border-radius:calc(var(--k)*12);padding:calc(var(--k)*13) calc(var(--k)*14);background:#fffefa;margin-bottom:calc(var(--k)*10)}
@@ -350,6 +355,22 @@ select{font-family:inherit;font-size:calc(var(--k)*15);padding:calc(var(--k)*8);
 .b-stage{position:relative;margin:0;border-radius:0;overflow:hidden;border:none;flex:1;min-height:0;touch-action:none;background-color:#1d3824;background-image:radial-gradient(circle at 32% 38%,rgba(96,146,74,.5) 0 15px,rgba(96,146,74,0) 16px),radial-gradient(circle at 68% 62%,rgba(16,44,20,.55) 0 24px,rgba(16,44,20,0) 25px),radial-gradient(circle at 55% 22%,rgba(52,102,50,.45) 0 11px,rgba(52,102,50,0) 12px),radial-gradient(120% 90% at 20% 0%,rgba(74,120,66,.35),rgba(74,120,66,0) 60%),radial-gradient(100% 80% at 85% 90%,rgba(46,92,52,.4),rgba(46,92,52,0) 60%),linear-gradient(160deg,#26502e 0%,#1d3a22 55%,#17301d 100%);background-size:132px 92px,196px 142px,168px 118px,100% 100%,100% 100%,100% 100%}
 /* カメラ：盤面全体を内包するワールドを translate/scale して、センタリング・
    ズーム・パンを行う。盤面の % 座標系はそのまま（タップ吸着は変換後の実座標で判定）。 */
+/* ---------- 演出強化：戦闘マップの動く層（画面固定・盤面の外側） ----------
+   .cam-world の外（.b-stage 直下）に置く固定オーバーレイ。回転・ズーム・パンの
+   影響を受けず、水彩の盤面絵そのものには触らない。動きは transform/opacity のみ。 */
+.b-ambience{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.b-ambience .amb-shimmer{position:absolute;inset:-18% -12%;background:linear-gradient(115deg,rgba(140,220,255,0) 30%,rgba(170,230,255,.10) 46%,rgba(255,244,190,.07) 54%,rgba(140,220,255,0) 70%);animation:ambShimmer 9s ease-in-out infinite alternate;will-change:transform,opacity}
+.b-ambience .amb-shimmer.s2{background:linear-gradient(245deg,rgba(140,220,255,0) 38%,rgba(150,215,240,.07) 52%,rgba(140,220,255,0) 66%);animation-duration:13s;animation-delay:-6s}
+@keyframes ambShimmer{from{transform:translate3d(-2.5%,-1%,0);opacity:.55}to{transform:translate3d(2.5%,1.5%,0);opacity:1}}
+.b-ambience .amb-dot{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,246,200,.95) 0%,rgba(255,236,170,.35) 55%,rgba(255,236,170,0) 72%);opacity:0;animation:ambFloat linear infinite;will-change:transform,opacity}
+.b-ambience .amb-dot.d1{left:12%;top:72%;width:calc(var(--k)*9);height:calc(var(--k)*9);animation-duration:7s}
+.b-ambience .amb-dot.d2{left:26%;top:84%;width:calc(var(--k)*6);height:calc(var(--k)*6);animation-duration:9s;animation-delay:-3s}
+.b-ambience .amb-dot.d3{left:58%;top:78%;width:calc(var(--k)*8);height:calc(var(--k)*8);animation-duration:8s;animation-delay:-5s}
+.b-ambience .amb-dot.d4{left:76%;top:66%;width:calc(var(--k)*5);height:calc(var(--k)*5);animation-duration:6.5s;animation-delay:-1.5s}
+.b-ambience .amb-dot.d5{left:88%;top:82%;width:calc(var(--k)*7);height:calc(var(--k)*7);animation-duration:10s;animation-delay:-7s}
+.b-ambience .amb-dot.d6{left:44%;top:88%;width:calc(var(--k)*5);height:calc(var(--k)*5);animation-duration:7.5s;animation-delay:-4s}
+@keyframes ambFloat{0%{transform:translate3d(0,0,0);opacity:0}18%{opacity:.85}55%{opacity:.5}100%{transform:translate3d(calc(var(--k)*14),calc(var(--k)*-52),0);opacity:0}}
+@media(prefers-reduced-motion:reduce){.b-ambience .amb-shimmer,.b-ambience .amb-dot{animation:none}.b-ambience .amb-dot{opacity:.35}}
 .cam-world{position:absolute;left:0;top:0;width:100%;height:140%;transform-origin:0 0;will-change:transform}
 .b-stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .iso-board{position:absolute;left:0;right:0;margin:0 auto;top:10.5%;width:min(148%,calc(var(--k)*1580));aspect-ratio:47/20;box-shadow:0 calc(var(--k)*7) calc(var(--k)*13) rgba(4,20,16,.38),0 calc(var(--k)*16) calc(var(--k)*24) rgba(30,24,10,.32),inset 0 0 0 2px rgba(52,38,16,.45),inset 0 0 calc(var(--k)*70) rgba(20,26,8,.30);background:#2c4c2c;overflow:visible}
@@ -842,11 +863,60 @@ var treeTab = "common";
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 function toast(msg, ms){ var t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.add("hidden");}, ms||2600); }
+/* ============ 演出強化：ボタン音（Web Audio合成・仮音）＋振動 ============
+   素材ファイルは使わず、その場で合成する仮置きの音色。
+   AudioContext は初回タップ時に生成・resume する（iOS Safari対策）。 */
+var _ac=null;
+function seMuted(){ return !!(G && G.seMuted); }
+function seCtx(){
+  if(seMuted()) return null;
+  try{
+    if(!_ac){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; _ac=new AC(); }
+    if(_ac.state==="suspended") _ac.resume();
+    return _ac;
+  }catch(e){ return null; }
+}
+function seTone(freq, dur, vol, delay, slideTo){
+  var ctx=seCtx(); if(!ctx) return;
+  try{
+    var t0=ctx.currentTime+(delay||0);
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(freq,t0);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol,t0+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0+dur+0.03);
+  }catch(e){}
+}
+function seTap(){ seTone(880,0.05,0.15,0); }
+function seDecide(){ seTone(660,0.09,0.15,0,990); vib(10); }
+function seCancel(){ seTone(330,0.07,0.13,0); }
+function seHit(){
+  var ctx=seCtx(); if(!ctx) return;
+  seTone(220,0.12,0.16,0,110);
+  try{
+    var len=Math.floor(ctx.sampleRate*0.12);
+    var buf=ctx.createBuffer(1,len,ctx.sampleRate);
+    var ch=buf.getChannelData(0);
+    for(var i=0;i<len;i++) ch[i]=(Math.random()*2-1)*(1-i/len);
+    var src=ctx.createBufferSource(); src.buffer=buf;
+    var g=ctx.createGain(); g.gain.value=0.12;
+    var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=1800;
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start();
+  }catch(e){}
+  vib(10);
+}
+function seHeal(){ seTone(880,0.2,0.13,0,1320); }
+function seEvolve(){ seTone(523,0.12,0.14,0); seTone(659,0.12,0.14,0.09); seTone(784,0.22,0.15,0.18); vib(10); }
+function vib(ms){ try{ if(navigator && navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+document.addEventListener("pointerdown", function(){ seCtx(); }, {passive:true});
 function newGame(godId){
   var mats={}; MATS.forEach(function(m){mats[m]=0;});
   G = { god:godId, turn:1, pts:{water:0,life:0,res:0}, mats:mats,
     careCounts:[0,0,0,0,0,0,0,0,0], common:[], tree:{water:0,life:0,res:0},
-    skills:[], evo:0, cleared:{}, battles:0, wins:0, finished:false, lastResult:"" };
+    skills:[], evo:0, cleared:{}, battles:0, wins:0, finished:false, lastResult:"", seMuted:false };
   treeTab="common"; view="home"; render();
 }
 /* ============ セーブ／ロード（localStorage・拠点操作後に自動保存。戦闘中の状態は保存しない） ============ */
@@ -882,7 +952,7 @@ function loadSave(){
       evo:num(s.evo,0,0,2),
       cleared:(s.cleared&&typeof s.cleared==="object")?s.cleared:{},
       battles:num(s.battles,0,0,9999), wins:num(s.wins,0,0,9999),
-      finished:!!s.finished, lastResult:(typeof s.lastResult==="string")?s.lastResult:"" };
+      finished:!!s.finished, lastResult:(typeof s.lastResult==="string")?s.lastResult:"", seMuted:!!s.seMuted };
     return g;
   }catch(e){ return null; }
 }
@@ -1070,7 +1140,7 @@ function viewSelect(){
    +'<h2 class="sec-title">育てる神様を選ぶ（御三家）</h2><div class="godcards">'+cards+'</div>'
    +'<details class="help" style="margin-top:calc(var(--k)*14)"><summary>遊び方</summary><p class="muted">① <b>探索</b>：戦闘に勝つと素材が手に入ります（負けると半分だけ持ち帰り）。ステージと深度は順に解放されます。<br>② <b>手入れ</b>：素材を消費してパラメータポイント（水量・生命・資源）が貯まります。ポイントは<b>累計方式</b>で減りません。同じ場所は回数で3段階に上がります。<br>③ <b>ツリー</b>：共通ツリー→進化→各種パラメータツリーの順に開きます。ツリー解放数に応じて<b>技</b>が解放できます（消費なし・派生式）。<br>④ <b>戦闘</b>：11×14のSRPG。行動コマンドは「移動／攻撃／技／待機」。「移動」を押すと移動範囲が出て、移動先を選ぶとコマンドが「攻撃／技／待機／キャンセル」に変わります。「キャンセル」で移動前の位置に完全に戻って移動し直せます（攻撃や技を実行したあとは戻れません）。サイドバーの「撤退する」ボタンで、報酬なしで戦闘を終えて拠点へ戻ることもできます。地形には高さがあり（川底-10〜高台+17）、高い所から攻撃すると命中・ダメージが上がります（高さ差1ごとに命中+1・ダメージ+1%）。隣との高さ差が8以上のマスへは直接移動できません（崖）。サイドバーの⟳ボタンでマップを90°ずつ回転できます（表示だけが変わります）。カメラは行動キャラを中心に映し、盤面のドラッグでスクロール、サイドバーの＋/−ボタンやピンチでズームできます。行動キャラの番になると、キャラ絵の下に行動コマンドが出ます。移動はコマンドの「移動」を押してから移動先のマスをタップしてください（ボタンを押す前はマスをタップしても移動しません）。盤面のキャラをタップすると、左端のステータス枠にそのキャラの情報（HP・神力・攻撃・防御・素早さ・地形・バフ）が出ます。神力は戦闘ごとに、HPは戦闘後に全回復します。</p></details>';
 }
-function bindSelect(){ document.querySelectorAll("[data-god]").forEach(function(b){ b.addEventListener("click", function(){ newGame(b.dataset.god); toast(GODS[G.god].name+"の育成をはじめます"); }); }); bindPwaHint(); }
+function bindSelect(){ document.querySelectorAll("[data-god]").forEach(function(b){ b.addEventListener("click", function(){ seDecide(); newGame(b.dataset.god); toast(GODS[G.god].name+"の育成をはじめます"); }); }); bindPwaHint(); }
 /* ---------- ホーム（イメージ画像準拠） ---------- */
 function viewHome(){
   var god=GODS[G.god], st=calcStats();
@@ -1663,6 +1733,7 @@ function viewSetting(){
   return '<div class="panel"><h2 class="sec-title">設定</h2>'
    +'<p class="muted">進行状況はこの端末に自動保存されます（手入れ・探索から帰還・ツリー解放・進化などの拠点操作ごと。戦闘中の状態は保存されません）。次に開いたときは、保存したところから再開できます。</p>'
    +'<p class="muted">現在の保存状態：'+saveInfoText()+'</p>'
+   +'<div class="row" style="margin-bottom:calc(var(--k)*12)"><span style="font-weight:700;font-size:calc(var(--k)*15)">効果音：</span><button class="btn '+(G.seMuted?"ghost":"gold")+' sm" id="btn-se-toggle" aria-pressed="'+(G.seMuted?"false":"true")+'">'+(G.seMuted?"オフ":"オン")+'</button><span class="muted">ボタンや戦闘の効果音を鳴らします（設定は保存されます）</span></div>'
    +'<div class="row"><button class="btn red" id="btn-reset">はじめから（保存データを消して神様を選び直す）</button></div>'
    +'<p class="muted" id="reset-note"></p></div>'
    +'<details class="help" open><summary>仕様メモ（試作の仮ルール）</summary><p class="muted">ダメージ＝攻撃×威力%−相手の防御×50%（最低1）に高さの倍率を適用。地形効果：浅瀬のマスにいるユニットは防御+15%で計算（敵味方とも同じ、移動コストは全マス1）。草地は補正なし、岩場は侵入不可。<br>【高さ】各マスに高さ-10〜+17（川底-10/-9・川岸-3・斜面+4・台地+9/+10・高台+16/+17。岩場は侵入不可）。隣接マス間の高さ差が8以上のマスへは直接移動できない（崖。プレイヤーの移動範囲・敵AIの経路探索とも同じルール）。Δ＝攻撃側の高さ−対象の高さとして、命中率＝90+Δ×1（60〜100%に制限）、ダメージ倍率＝1+Δ×0.01（0.7〜1.3に制限、ダメージ計算の入口で適用し予測表示と一致）。回復・蘇生は必中。数値は HEIGHT_CFG の1か所で管理。<br>【向き】各ユニットは4方向のいずれかを向く。攻撃する側から見て、対象の側面からの攻撃は与ダメージ+15%、背面からは+30%（正面は変動なし）。命中率には影響しない。倍率は FACING_CFG の1か所で管理し、同じく previewDamage の入口で適用（予測表示と一致）。待機・攻撃・技のあとにターンを終える向きを選べる。敵は攻撃時は対象の方向、移動だけの場合は最も近い味方の方向を向く。<br>【マップ回転】サイドバーの⟳ボタンで盤面表示を90°ずつ回転（論理盤面・行動順・敵AIには影響なし）。マップ画像はアイソメ投影と等価な線形変換で追随し、タップ吸着・キャラの向き（4方向ドット絵）も回転に連動する。<br>【浅瀬の防御補正】<br>実効防御＝四捨五入したバフ込み防御×地形倍率（浅瀬1.15、その他1.0）。この積は丸めず、ダメージ計算に使用する。ダメージは攻撃×威力％－実効防御×50％を四捨五入し、最低1とする。その後、シールド軽減を適用して再度四捨五入する。<br>※浅瀬の+15%は防御値への倍率であり、被ダメージを直接15%軽減する効果ではない。<br>【敵の個性】ブルーギル＝支援型（補正なし。傷ついた仲間の敵を最大HPの25%回復、自分以外を優先。回復対象がいなければ通常攻撃）、ブラックバス＝攻撃型（神を優先して狙う。攻撃×1.25・防御×0.75）、外来ガメ＝防御型（HP×1.4・防御×1.3・素早さ−3・移動2。浅瀬を好んで移動し、浅瀬の防御×1.15と重なる）、外来ザリガニ＝高速型（HP×0.9・素早さ+6・移動4。HP割合が最も低い味方を狙う）、大ナマズ＝押し出し型（補正なし。通常攻撃が当たった相手を1マス押し出す。岩・占有マスへは押し出せない）。滝の主モドキ・源流の番人モドキ・流木のかたまりは従来どおり共通仕様（個性は第2次実装で検討）。回復量：小=最大HPの20%／中=35%／大=60%。通常攻撃は威力100%・射程1。第2進化の「解放数の条件」は合計24として実装。手入れ4番のポイントは仕様の表記順（資源主軸）を水量・生命・資源に読み替えて反映しています。技・特性の内容や効果範囲・射程はまだ仮段階です。</p></details>';
@@ -1680,23 +1751,24 @@ function viewEnding(){
    +'<button class="btn gold" id="btn-again">新しい1年をはじめる</button></div>';
 }
 function bindView(){
-  document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ view=b.dataset.goto; if(view==="tree") treeTab="common"; render(); }); });
-  document.querySelectorAll("[data-treetab]").forEach(function(b){ b.addEventListener("click", function(){ var t=b.dataset.treetab; if((t==="water"||t==="life"||t==="res")&&G.evo<1){ toast("🔒 パラメータツリーは第1進化のあとに開きます（共通ツリーを全解放してください）"); return; } treeTab=t; selSkill=null; render(); }); });
-  document.querySelectorAll("[data-stage]").forEach(function(b){ b.addEventListener("click", function(){ exploreStage=parseInt(b.dataset.stage); if(!depthUnlocked(exploreStage,exploreDepth)) exploreDepth=0; render(); }); });
-  document.querySelectorAll("[data-depth]").forEach(function(b){ b.addEventListener("click", function(){ exploreDepth=parseInt(b.dataset.depth); render(); }); });
-  document.querySelectorAll("[data-explore-go]").forEach(function(b){ b.addEventListener("click", function(){ var p=b.dataset.exploreGo.split("-"); startBattle(parseInt(p[0]), parseInt(p[1])); }); });
-  document.querySelectorAll("[data-carespot]").forEach(function(b){ b.addEventListener("click", function(){ careSel=parseInt(b.dataset.carespot); render(); }); });
-  document.querySelectorAll("[data-care]").forEach(function(b){ b.addEventListener("click", function(){ doCare(parseInt(b.dataset.care)); }); });
+  document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ if(b.classList.contains("scene-back")) seCancel(); else seTap(); view=b.dataset.goto; if(view==="tree") treeTab="common"; render(); }); });
+  document.querySelectorAll("[data-treetab]").forEach(function(b){ b.addEventListener("click", function(){ var t=b.dataset.treetab; if((t==="water"||t==="life"||t==="res")&&G.evo<1){ seCancel(); toast("🔒 パラメータツリーは第1進化のあとに開きます（共通ツリーを全解放してください）"); return; } seTap(); treeTab=t; selSkill=null; render(); }); });
+  document.querySelectorAll("[data-stage]").forEach(function(b){ b.addEventListener("click", function(){ seTap(); exploreStage=parseInt(b.dataset.stage); if(!depthUnlocked(exploreStage,exploreDepth)) exploreDepth=0; render(); }); });
+  document.querySelectorAll("[data-depth]").forEach(function(b){ b.addEventListener("click", function(){ seTap(); exploreDepth=parseInt(b.dataset.depth); render(); }); });
+  document.querySelectorAll("[data-explore-go]").forEach(function(b){ b.addEventListener("click", function(){ seDecide(); var p=b.dataset.exploreGo.split("-"); startBattle(parseInt(p[0]), parseInt(p[1])); }); });
+  document.querySelectorAll("[data-carespot]").forEach(function(b){ b.addEventListener("click", function(){ seTap(); careSel=parseInt(b.dataset.carespot); render(); }); });
+  document.querySelectorAll("[data-care]").forEach(function(b){ b.addEventListener("click", function(){ seDecide(); doCare(parseInt(b.dataset.care)); }); });
   var caEl=$("care-anim"); if(caEl) caEl.addEventListener("click", finishCareAnim);
-  var ccb=$("btn-carecont"); if(ccb) ccb.addEventListener("click", function(){ careResult=null; view=G.finished?"ending":"care"; render(); });
-  document.querySelectorAll("[data-common]").forEach(function(b){ b.addEventListener("click", function(){ var i=parseInt(b.dataset.common); if(totalPts()>=COMMON[i].req && G.common.indexOf(i)<0){ G.common.push(i); toast("共通ツリー「"+COMMON[i].label+"」を解放！ "+fxStr(COMMON[i].fx)); render(); } }); });
-  document.querySelectorAll("[data-ptree]").forEach(function(b){ b.addEventListener("click", function(){ var p=b.dataset.ptree.split("-"); var cat=p[0], s=parseInt(p[1]); if(G.tree[cat]===s && G.pts[cat]>=THRESH[s]){ G.tree[cat]++; toast(paramName(cat)+"ツリー第"+(s+1)+"段階を解放！ "+fxStr(TREE_FX[cat][s])); render(); } }); });
-  document.querySelectorAll("[data-skill]").forEach(function(b){ b.addEventListener("click", function(){ var p=b.dataset.skill.split("-"); selSkill={cat:p[0], idx:parseInt(p[1])}; render(); }); });
-  document.querySelectorAll("[data-skill-unlock]").forEach(function(b){ b.addEventListener("click", function(){ var p=b.dataset.skillUnlock.split("-"); var cat=p[0], idx=parseInt(p[1]); if(skillAvailable(cat,idx)){ G.skills.push(skillKey(cat,idx)); toast("技「"+SKILLS[G.god][cat][idx].n+"」を覚えた！ 戦闘で使えます"); render(); } }); });
-  var skClose=document.querySelector("[data-skill-close]"); if(skClose) skClose.addEventListener("click", function(){ selSkill=null; render(); });
-  document.querySelectorAll("[data-evo]").forEach(function(b){ b.addEventListener("click", function(){ var n=parseInt(b.dataset.evo); if(n===1&&canEvo1()){ G.evo=1; toast("✨ 第1進化！ "+GODS[G.god].titles[1]+" になりました。各種パラメータツリーが開きました"); render(); } if(n===2&&evo2Status().ok){ G.evo=2; toast("🎉 第2進化！ "+GODS[G.god].titles[2]+" ― 育成達成！"); render(); } }); });
-  var rst=$("btn-reset"); if(rst) rst.addEventListener("click", function(){ if(rst.dataset.arm){ clearSave(); G=null; view="select"; render(); } else { rst.dataset.arm="1"; rst.textContent="本当に最初から？ もう一度押すと保存データも消えます"; } });
-  var ag=$("btn-again"); if(ag) ag.addEventListener("click", function(){ clearSave(); G=null; view="select"; render(); });
+  var ccb=$("btn-carecont"); if(ccb) ccb.addEventListener("click", function(){ seDecide(); careResult=null; view=G.finished?"ending":"care"; render(); });
+  document.querySelectorAll("[data-common]").forEach(function(b){ b.addEventListener("click", function(){ var i=parseInt(b.dataset.common); if(totalPts()>=COMMON[i].req && G.common.indexOf(i)<0){ seDecide(); G.common.push(i); toast("共通ツリー「"+COMMON[i].label+"」を解放！ "+fxStr(COMMON[i].fx)); render(); } else seTap(); }); });
+  document.querySelectorAll("[data-ptree]").forEach(function(b){ b.addEventListener("click", function(){ var p=b.dataset.ptree.split("-"); var cat=p[0], s=parseInt(p[1]); if(G.tree[cat]===s && G.pts[cat]>=THRESH[s]){ seDecide(); G.tree[cat]++; toast(paramName(cat)+"ツリー第"+(s+1)+"段階を解放！ "+fxStr(TREE_FX[cat][s])); render(); } else seTap(); }); });
+  document.querySelectorAll("[data-skill]").forEach(function(b){ b.addEventListener("click", function(){ seTap(); var p=b.dataset.skill.split("-"); selSkill={cat:p[0], idx:parseInt(p[1])}; render(); }); });
+  document.querySelectorAll("[data-skill-unlock]").forEach(function(b){ b.addEventListener("click", function(){ var p=b.dataset.skillUnlock.split("-"); var cat=p[0], idx=parseInt(p[1]); if(skillAvailable(cat,idx)){ seDecide(); G.skills.push(skillKey(cat,idx)); toast("技「"+SKILLS[G.god][cat][idx].n+"」を覚えた！ 戦闘で使えます"); render(); } }); });
+  var skClose=document.querySelector("[data-skill-close]"); if(skClose) skClose.addEventListener("click", function(){ seCancel(); selSkill=null; render(); });
+  document.querySelectorAll("[data-evo]").forEach(function(b){ b.addEventListener("click", function(){ var n=parseInt(b.dataset.evo); if(n===1&&canEvo1()){ G.evo=1; seEvolve(); toast("✨ 第1進化！ "+GODS[G.god].titles[1]+" になりました。各種パラメータツリーが開きました"); render(); } if(n===2&&evo2Status().ok){ G.evo=2; seEvolve(); toast("🎉 第2進化！ "+GODS[G.god].titles[2]+" ― 育成達成！"); render(); } }); });
+  var seTgl=$("btn-se-toggle"); if(seTgl) seTgl.addEventListener("click", function(){ G.seMuted=!G.seMuted; saveGame(); if(!G.seMuted) seTap(); render(); });
+  var rst=$("btn-reset"); if(rst) rst.addEventListener("click", function(){ seCancel(); if(rst.dataset.arm){ clearSave(); G=null; view="select"; render(); } else { rst.dataset.arm="1"; rst.textContent="本当に最初から？ もう一度押すと保存データも消えます"; } });
+  var ag=$("btn-again"); if(ag) ag.addEventListener("click", function(){ seDecide(); clearSave(); G=null; view="select"; render(); });
 }
 /* 手入れの結果（演出→結果画面へ渡す一時データ。計算は doCare で従来どおり完了させる） */
 var careResult=null;
@@ -1712,7 +1784,7 @@ function doCare(i){
   careResult={ i:i, gains:g.slice(), before:before, cost:Object.assign({}, c.cost), tierBefore:Math.min(2,cntBefore), countAfter:G.careCounts[i] };
   advanceTurn(); view="careanim"; render();
 }
-document.querySelectorAll(".navbtn").forEach(function(b){ b.addEventListener("click", function(){ if(!G||view==="battle") return; view=b.dataset.nav; if(view==="tree") treeTab="common"; render(); }); });
+document.querySelectorAll(".navbtn").forEach(function(b){ b.addEventListener("click", function(){ if(!G||view==="battle") return; seTap(); view=b.dataset.nav; if(view==="tree") treeTab="common"; render(); }); });
 var _restored = loadSave();
 if(_restored){ G=_restored; view = G.finished ? "ending" : "home"; }
 render();
@@ -3081,7 +3153,7 @@ function renderBattle(){
    +'<aside class="b-status" id="b-status">'+statusPanelHtml()+'</aside>'
    +'<aside class="b-side">'+sideHtml+'</aside>'
    +'<div class="b-main">'+skillbar
-   +'<div class="b-stage"><div class="cam-world"><div class="iso-board">'+ground+cells+'</div></div>'+menu+terrain+moveBack+predict+result+retreat+'</div>'
+   +'<div class="b-stage"><div class="cam-world"><div class="iso-board">'+ground+cells+'</div></div><div class="b-ambience" aria-hidden="true"><div class="amb-shimmer"></div><div class="amb-shimmer s2"></div><i class="amb-dot d1"></i><i class="amb-dot d2"></i><i class="amb-dot d3"></i><i class="amb-dot d4"></i><i class="amb-dot d5"></i><i class="amb-dot d6"></i></div>'+menu+terrain+moveBack+predict+result+retreat+'</div>'
    +'</div>'
    +'<aside class="b-rail">'+rail+'</aside></div>';
   bindBattle();
@@ -3140,10 +3212,12 @@ function playFX(){
     } else if(ev.t==="dmg"){
       flash(unitEl(ev.sx,ev.sy),"fx-lunge",320);
       flash(unitEl(ev.x,ev.y),"fx-hit",400);
+      seHit();
       floater(ev.x,ev.y,"-"+ev.amt,"dmg");
       if(ev.died) flash(unitEl(ev.x,ev.y),"fx-die",820);
     } else if(ev.t==="heal"){
       flash(unitEl(ev.x,ev.y),"fx-heal",680);
+      seHeal();
       floater(ev.x,ev.y,(typeof ev.amt==="number"?"+"+ev.amt:ev.amt),ev.revive?"revive":"heal");
     } else if(ev.t==="miss"){
       floater(ev.x,ev.y,"MISS","miss");
@@ -3215,30 +3289,30 @@ function bindBattle(){
     }
     if(best&&bd<=1.9) onCellTap(best[0],best[1]);
   });
-  var desel=$("btn-deselect"); if(desel) desel.addEventListener("click", function(){ if(B.cur){ B.sel=B.cur; B.mode="action"; B.targets=[]; } renderBattle(); });
-  var mvb=$("btn-move"); if(mvb) mvb.addEventListener("click", startMove);
-  var atk=$("btn-atk"); if(atk) atk.addEventListener("click", chooseAttack);
-  var skb=$("btn-skills"); if(skb) skb.addEventListener("click", function(){ B.showSkills=true; renderBattle(); });
-  var bsk=$("btn-backskills"); if(bsk) bsk.addEventListener("click", function(){ B.showSkills=false; renderBattle(); });
-  var wait=$("btn-wait"); if(wait) wait.addEventListener("click", waitUnit);
-  var fok=$("btn-face-ok"); if(fok) fok.addEventListener("click", confirmFacing);
-  document.querySelectorAll("[data-face]").forEach(function(b){ b.addEventListener("click", function(){ var p=b.dataset.face.split(","); B.faceSel=[parseInt(p[0]),parseInt(p[1])]; renderBattle(); }); });
-  var cmv=$("btn-cancelmove"); if(cmv) cmv.addEventListener("click", undoMove);
-  var mvback=$("btn-move-back"); if(mvback) mvback.addEventListener("click", unifiedBack);
-  var ret=$("btn-retreat"); if(ret) ret.addEventListener("click", function(){ B.retreatAsk=true; renderBattle(); });
-  var retok=$("btn-retreat-ok"); if(retok) retok.addEventListener("click", retreatBattle);
-  var retno=$("btn-retreat-no"); if(retno) retno.addEventListener("click", function(){ B.retreatAsk=false; renderBattle(); });
+  var desel=$("btn-deselect"); if(desel) desel.addEventListener("click", function(){ seCancel(); if(B.cur){ B.sel=B.cur; B.mode="action"; B.targets=[]; } renderBattle(); });
+  var mvb=$("btn-move"); if(mvb) mvb.addEventListener("click", function(){ seTap(); startMove(); });
+  var atk=$("btn-atk"); if(atk) atk.addEventListener("click", function(){ seTap(); chooseAttack(); });
+  var skb=$("btn-skills"); if(skb) skb.addEventListener("click", function(){ seTap(); B.showSkills=true; renderBattle(); });
+  var bsk=$("btn-backskills"); if(bsk) bsk.addEventListener("click", function(){ seCancel(); B.showSkills=false; renderBattle(); });
+  var wait=$("btn-wait"); if(wait) wait.addEventListener("click", function(){ seDecide(); waitUnit(); });
+  var fok=$("btn-face-ok"); if(fok) fok.addEventListener("click", function(){ seDecide(); confirmFacing(); });
+  document.querySelectorAll("[data-face]").forEach(function(b){ b.addEventListener("click", function(){ seTap(); var p=b.dataset.face.split(","); B.faceSel=[parseInt(p[0]),parseInt(p[1])]; renderBattle(); }); });
+  var cmv=$("btn-cancelmove"); if(cmv) cmv.addEventListener("click", function(){ seCancel(); undoMove(); });
+  var mvback=$("btn-move-back"); if(mvback) mvback.addEventListener("click", function(){ seCancel(); unifiedBack(); });
+  var ret=$("btn-retreat"); if(ret) ret.addEventListener("click", function(){ seTap(); B.retreatAsk=true; renderBattle(); });
+  var retok=$("btn-retreat-ok"); if(retok) retok.addEventListener("click", function(){ seDecide(); retreatBattle(); });
+  var retno=$("btn-retreat-no"); if(retno) retno.addEventListener("click", function(){ seCancel(); B.retreatAsk=false; renderBattle(); });
   var cancelFn=function(){ /* 対象選択の「もどる」は行動メニューへ戻す（移動前／後は B.moved で自動で切り替わる） */
     B.mode="action"; B.pendingSkill=null; B.confirm=null; B.predict=null; B.showSkills=false;
     B.targets=[];
     renderBattle(); };
-  var pok=$("btn-predict-ok"); if(pok) pok.addEventListener("click", executePredicted);
-  var pno=$("btn-predict-no"); if(pno) pno.addEventListener("click", function(){ B.predict=null; renderBattle(); }); /* キャンセル＝対象選択に戻る（移動の巻き戻しはしない） */
-  var cancel=$("btn-cancel"); if(cancel) cancel.addEventListener("click", cancelFn);
-  var cancel2=$("btn-cancel2"); if(cancel2) cancel2.addEventListener("click", cancelFn);
-  var cok=$("btn-confirm-ok"); if(cok) cok.addEventListener("click", function(){ var cx=B.confirm.x, cy=B.confirm.y; executeSkill(cx,cy); });
-  var cno=$("btn-confirm-no"); if(cno) cno.addEventListener("click", function(){ B.confirm=null; renderBattle(); });
-  var endp=$("btn-endphase"); if(endp) endp.addEventListener("click", function(){ enemyPhase(); renderBattle(); });
+  var pok=$("btn-predict-ok"); if(pok) pok.addEventListener("click", function(){ seDecide(); executePredicted(); });
+  var pno=$("btn-predict-no"); if(pno) pno.addEventListener("click", function(){ seCancel(); B.predict=null; renderBattle(); }); /* キャンセル＝対象選択に戻る（移動の巻き戻しはしない） */
+  var cancel=$("btn-cancel"); if(cancel) cancel.addEventListener("click", function(){ seCancel(); cancelFn(); });
+  var cancel2=$("btn-cancel2"); if(cancel2) cancel2.addEventListener("click", function(){ seCancel(); cancelFn(); });
+  var cok=$("btn-confirm-ok"); if(cok) cok.addEventListener("click", function(){ seDecide(); var cx=B.confirm.x, cy=B.confirm.y; executeSkill(cx,cy); });
+  var cno=$("btn-confirm-no"); if(cno) cno.addEventListener("click", function(){ seCancel(); B.confirm=null; renderBattle(); });
+  var endp=$("btn-endphase"); if(endp) endp.addEventListener("click", function(){ seTap(); enemyPhase(); renderBattle(); });
   var rotb=$("btn-rot"); if(rotb) rotb.addEventListener("click", function(){
     /* 回転軸は「今画面中央に映っている地点」：回転前に画面中央の論理座標
        （小数マス）を求め、回転後の投影で同じ地点が画面中央に来るよう
@@ -3256,12 +3330,12 @@ function bindBattle(){
     }
     renderBattle();
   });
-  var zin=$("btn-zoomin"); if(zin) zin.addEventListener("click", function(){ zoomAtSelection(CAM.z*1.25); });
-  var zout=$("btn-zoomout"); if(zout) zout.addEventListener("click", function(){ zoomAtSelection(CAM.z/1.25); });
-  var fitb=$("btn-fit"); if(fitb) fitb.addEventListener("click", function(){ fitCameraToBoard(true); });
+  var zin=$("btn-zoomin"); if(zin) zin.addEventListener("click", function(){ seTap(); zoomAtSelection(CAM.z*1.25); });
+  var zout=$("btn-zoomout"); if(zout) zout.addEventListener("click", function(){ seTap(); zoomAtSelection(CAM.z/1.25); });
+  var fitb=$("btn-fit"); if(fitb) fitb.addEventListener("click", function(){ seTap(); fitCameraToBoard(true); });
   bindCameraInput();
-  var leave=$("btn-leave"); if(leave) leave.addEventListener("click", leaveBattle);
-  document.querySelectorAll("[data-bskill]").forEach(function(b){ b.addEventListener("click", function(){ var p=b.dataset.bskill.split("-"); chooseSkill(p[0], parseInt(p[1])); }); });
+  var leave=$("btn-leave"); if(leave) leave.addEventListener("click", function(){ seDecide(); leaveBattle(); });
+  document.querySelectorAll("[data-bskill]").forEach(function(b){ b.addEventListener("click", function(){ seTap(); var p=b.dataset.bskill.split("-"); chooseSkill(p[0], parseInt(p[1])); }); });
 }
 /* ============ カメラ入力（ドラッグでパン／ピンチ・ホイールでズーム） ============
    タップとドラッグは移動量で判定する：10px 未満の動きはタップ（通常の click に任せ）、
