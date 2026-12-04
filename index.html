@@ -2075,21 +2075,18 @@ function positionPredict(){
    (2) 風景画＝質感：assets/map-paint-wide.jpg（4600×5200＝1マス200px）は、
        その下絵を盤外へ6マス分ずつ拡張した格子（23×26マス）をガイドにして
        「一枚の連続した風景」として描いた水彩画。遊べる盤面は従来どおり
-       11×14マス（旧7×10を各辺2マス拡張）。盤外は例外なくすべて森で、
-       川が盤面の上下端から流れ出る部分も、盤面脇の草地の帯も、森に
-       覆われている（川は盤面の端で森の中に消える）。盤外の森は、この
-       絵自身の森の部分を素材に、盤面からの距離で少しずつ暗くして
-       奥行きを付けてある。盤面内（x1200〜3400・y1200〜4000）の絵は
-       一切変更していない。盤面の周囲には土と石の縁取りの小道が絵の中
-       に描かれていて、盤面の輪郭の手がかりになる。光は方向性を持た
-       せないフラットな光（回転しても違和感が出ない）。
-       この絵は合成で作ってある：内側（旧絵の3000×3600、盤面＋2マス分の
-       帯）は従来の絵をそのまま温存し、その外側の輪（6マス分までの拡張部）
-       だけを、幹と枝のある木々が大きさも形もばらばらに密集し樹冠が
-       何層にも重なる水彩の森として新規に描いた絵に差し替えた。継ぎ目は
-       約30pxのフェザーでぼかしてある（盤面内はフェザーの範囲外なので
-       影響なし）。手続き描画の木（図形の木）や樹冠パターンは、実画面で
-       「森に見えない」ことが繰り返し確認されたため廃止した。
+       11×14マス（旧7×10を各辺2マス拡張）。盤面内（x1200〜3400・
+       y1200〜4000）の絵は一切変更していない。光は方向性を持たせない
+       フラットな光（回転しても違和感が出ない）。
+       盤外の見た目（2026-12-04 仕様変更）：以前の「盤外はすべて森林で
+       覆う」処理は廃止。盤外にも盤面と同じタイルが同じピッチでそのまま
+       広がり、「一見そこまで移動できそう」に見える描き方にする。盤外の
+       各マスは、盤面の端で鏡折りした地形・高さ・テクスチャを使う
+       （outerTerrain／outerHeight／paintMatrixSrc）ため、川（全行で
+       x=4,5 の水の帯）は盤面の上下端から途切れずに流れ続け、草地・
+       浅瀬・岩場・高台も端の地形とつながって続く。盤外は見た目だけの
+       広がりで、移動・選択・地形効果は従来どおり盤面11×14の中だけ
+       （盤外にDOMセルは作らず、タップも効かない）。
        整合は機械チェックで担保する：盤面内154マスすべてについて、各マス
        中央の100×100px（マスの50%）の平均色を、岩と水を分けた厳密な
        区分で地形データと照合し、不一致ゼロを確認済み（区分：水＝色相
@@ -2102,61 +2099,56 @@ function positionPredict(){
        描き足して読みを安定させた。盤外拡張（6マス化）の差し替え後も、
        盤面内（新絵の座標で x1200〜3400・y1200〜4000）は元の絵のまま
        なので、中央100×100px・120×120pxの照合は不一致ゼロを再確認済み。
-   描画は5層：
+   描画は3層：
    (a0) 最背面：viewBox 全体に「深い森」の水彩画（assets/map-forest-deep.jpg、
-       真上から見た密林を全面に描いた絵を暗くしたもの）を敷く。遠景の
+       真上から見た密林を全面に描いた絵を暗くしたもの）を敷く。タイルの
        平行四辺形が届かない画面の隅々まで、平らな色面ではなく描かれた
-       森で覆うための層。
-   (a1) 遠景：assets/map-surround.jpg（1950×2028＝1マス26px、盤外へ
-       32マス分まで拡張した格子75×78マス）を、(a) と同じ投影で1枚のまま
-       敷く。全体表示で画面に入る範囲をほぼ覆う広さがあり、盤面の外は
-       すべて森（かつて盤面の上下へ続いていた川の帯も、遠景側の森の
-       絵で覆ってある）。色調の段差対策として、風景画自身を
-       拡大・ぼかししたハローを遠景の下地に敷いて色を外側へ滲ませ、
-       四隅はビネットで深い森へ沈めてある。縁は大きめのぼかしマスクで
-       フェザーし、(a0) の深い森へ溶け込ませる。この層で「戦闘マップの
-       森がそのまま画面の端まで続く」状態にしている。
-   (a) 盤外の景色：拡張格子全体の平行四辺形に、風景画を1枚のまま同じ
-       投影（rotXY・高さ0の平面）でアフィン変換して敷く。継ぎ目の無い
-       一枚絵なので、ズームアウト／パン／回転でも森の景色が盤外へ
-       続いて見える。平行四辺形の縁はぼかしマスクでフェザーし、
-       (a1) の遠景の森へ溶け込ませる。
-   (b) 盤面内：マスごとに「そのマスの正方形テクスチャ」を、セルと同じ
-       投影（rotXY＋高さによる持ち上がり）で菱形へアフィン変換して貼る。
-       ハードな切り貼りにはしない：クリップ菱形を30%拡大して隣マスへ
-       大きく重ね、各パッチの縁は放射グラデーションのマスクでフェザー
-       （中心は不透明のまま、外周で透明へ）し、重なり部分はクロス
-       フェードさせる。その上に地形色のごく薄いティント（不透明度
-       0.08）を敷き、地形の判別だけを静かに補助する。テクスチャは
+       絵で覆うための遠景層（盤面に隣接する盤外はこの層ではなく、
+       下記 (b) のタイル延長で描く）。
+   (b) タイル（盤面内＋盤外）：拡張格子（盤外へ6マス分＝23×26マス）の
+       全マスを、盤面内とまったく同じ方式でマスごとに描く：そのマスの
+       正方形テクスチャを、セルと同じ投影（rotXY＋高さによる持ち
+       上がり）で菱形へアフィン変換して貼る。ハードな切り貼りには
+       しない：クリップ菱形を30%拡大して隣マスへ大きく重ね、各パッチの
+       縁は放射グラデーションのマスクでフェザー（中心は不透明のまま、
+       外周で透明へ）し、重なり部分はクロスフェードさせる。その上に
+       地形色のごく薄いティント（不透明度0.08）を敷き、地形の判別だけを
+       静かに補助する。盤外マスは鏡折りした盤面マスのテクスチャ・地形・
+       高さを使うため、格子のピッチ・質感・高さの持ち上がりが盤面の端で
+       途切れずに続き、川も地形の続きとして流れていく。テクスチャは
        マス単位で剛体的に回るため、0°/90°/180°/270°のどの向きでも
        川・岩・段差の位置がタイルと一致したまま「同じ一枚の風景を
-       回しただけ」になる。高さの持ち上がりもマス単位でそのまま効く。
-   (c) 仕上げ：盤面の外周に細い暗色の縁取りポリゴン（高さ0の平面）を
-       描き、歩ける盤面の輪郭が景色の中でも分かるようにする。
-   風景画の下にはフラット塗り（groundFill／盤外は outerTerrain の色）を
-   敷くので、絵が読めない環境でも盤面と景色は成立する（読める環境では
-   常に絵に覆われて見えない）。
+       回しただけ」になる。
+   (c) 仕上げ：盤面の外周にごく淡い縁取りポリゴン（高さ0の平面）を
+       描く。タイル自体は盤外へ続いて見えるので、縁取りは歩ける範囲の
+       かすかな手がかりとして最小限に抑える。
+   各マスの下にはフラット塗り（盤面内は groundFill／盤外は outerTerrain
+   の色）を敷くので、絵が読めない環境でも盤面とその広がりは成立する
+   （読める環境では常に絵に覆われて見えない）。
    viewBox は盤面アスペクト 47/20 の 470×200 を中心に、全体表示で
    画面に入る範囲（ステージのアスペクト比が縦長寄りの場合も含む）を
-   (a0) の森の絵で覆い切れるよう広げた -265 -300 1000 800。SVG要素
+   (a0) の絵で覆い切れるよう広げた -265 -300 1000 800。SVG要素
    自体も盤面の約213%×400%サイズで置き、盤外まで描けるようにしてある。
    全体表示のフィット計算自体は従来どおり「盤面の2倍の広さ」を基準に
-   する（盤面＋森の帯が収まる表示は不変）。 */
+   する（盤面＋タイルの広がりが収まる表示は不変）。
+   地面SVGは回転（B.rot）にだけ依存するので、結果をキャッシュして
+   再描画のたびに作り直さない。 */
 var PAINT_W=4600, PAINT_H=5200, PAINT_S=200; /* map-paint-wide.jpg の寸法と1マスのpx */
 var PAINT_OX=6, PAINT_OY=6; /* 風景画の中で盤面が始まるマス位置（盤外マージン6マス分） */
-var SUR_W=1950, SUR_H=2028, SUR_S=26; /* map-surround.jpg（遠景レイヤー）の寸法と1マスのpx */
-var SUR_OX=32, SUR_OY=32; /* 遠景の中で盤面が始まるマス位置（盤外マージン32マス分） */
-/* ============ 盤外の地形モデル（景色専用・歩行不可） ============
-   盤外はゲームデータではなく見た目だけの景色で、例外なくすべて森林。
-   川が盤面から流れ出る部分も含め、盤外に川・草地・岩場は描かない。
-   ここは絵が読めない環境向けのフラット塗りの下地専用で、森の濃淡だけを
-   決定的ハッシュで3段階に振る（歩行可否・地形効果には一切関与しない。
-   盤外へは従来どおりユニットは入れない）。 */
-function outerTerrain(x,y){ return "forest"; }
-function outerHeight(x,y){
-  var hv=cellHash(x+977,y+331);
-  return hv<0.34 ? 0 : (hv<0.67 ? 1 : 2);
-}
+/* map-surround.jpg（旧・盤外を森で覆う遠景レイヤー）は盤外タイル延長への
+   仕様変更で不使用になったため、定数ごと撤去した。 */
+/* ============ 盤外の地形モデル（見た目専用・歩行不可） ============
+   盤外はゲームデータではなく見た目だけの広がり。盤面の端で「鏡折り」
+   した盤面マスをそのまま使う：座標を盤面の範囲へ折り返す（foldIdx）と、
+   盤外マスの地形・高さ・テクスチャは折り返し先の盤面マスと一致し、
+   テクスチャは折り返し方向に反転して貼られるため、盤面の端で絵が
+   画素単位でつながる。川の帯（全行で x=4,5 が水）は折り返しても
+   常に水になるので、川は上下端から途切れずに流れ続ける。草地・岩場・
+   高台も端の並びのまま続く。歩行可否・地形効果・配置には一切関与
+   しない（盤外へは従来どおりユニットは入れず、タップも効かない）。 */
+function foldIdx(t,n){ var p=n*2, u=((t%p)+p)%p, f=false; if(u>=n){ u=2*n-1-u; f=true; } return [u,f]; }
+function outerTerrain(x,y){ var fx=foldIdx(x,COLS), fy=foldIdx(y,ROWS); return TERRAIN[tIdx(fx[0],fy[0])]; }
+function outerHeight(x,y){ var fx=foldIdx(x,COLS), fy=foldIdx(y,ROWS); return HEIGHT_MAP[tIdx(fx[0],fy[0])]; }
 function cellHash(x,y){ var n=((x+61)*374761393 + (y+149)*668265263)>>>0; n=Math.imul(n^(n>>>13),1274126177)>>>0; return ((n^(n>>>16))>>>0)/4294967296; }
 function gCenter(x,y,h){ var p=rotXY(x,y); var rx=p[0], ry=p[1], RD=p[3];
   return { x:((rx-ry+RD-1)*ISO_SX+ISO_SX)*4.7, y:((rx+ry)*ISO_SY+ISO_TOP-(h||0)*ELEV_PCT+ISO_SY)*2, s:rx+ry }; }
@@ -2194,6 +2186,19 @@ function paintMatrix(x,y,cc){
   function n(v){ return Math.round(v*10000)/10000; }
   return "matrix("+n(B.a)+" "+n(B.b)+" "+n(B.c)+" "+n(B.d)+" "+n(e)+" "+n(f)+")";
 }
+/* 盤外マス用：盤面マス (sx,sy) のテクスチャを、盤外マスの中心 cc へ写す
+   アフィン行列。鏡折りで反転した軸（fx／fy）は基底ベクトルの符号を
+   反転させる。これにより盤外テクスチャは盤面の端で鏡像としてつながり、
+   隣り合う盤外マス同士も折り返し先の隣接関係どおりに連続する。 */
+function paintMatrixSrc(sx,sy,fx,fy,cc){
+  var B=paintBasis(), S=PAINT_S;
+  var a=B.a, b=B.b, c=B.c, d=B.d;
+  if(fx){ a=-a; b=-b; } if(fy){ c=-c; d=-d; }
+  var uc=(sx+PAINT_OX+0.5)*S, vc=(sy+PAINT_OY+0.5)*S;
+  var e=cc.x - a*uc - c*vc, f=cc.y - b*uc - d*vc;
+  function n(v){ return Math.round(v*10000)/10000; }
+  return "matrix("+n(a)+" "+n(b)+" "+n(c)+" "+n(d)+" "+n(e)+" "+n(f)+")";
+}
 /* 盤外の景色用：風景画全体を高さ0の平面へ1枚のまま写すアフィン行列。
    絵の中心は盤面の中心マスと一致する（絵の座標系では盤面は OX/OY 分
    ずれた位置から始まる）ため、中心同士を合わせれば全マスが連動する。 */
@@ -2206,68 +2211,64 @@ function paintMatrixFor(w,h,s){
   return "matrix("+n(B.a)+" "+n(B.b)+" "+n(B.c)+" "+n(B.d)+" "+n(e)+" "+n(f)+")";
 }
 function paintMatrixWide(){ return paintMatrixFor(PAINT_W,PAINT_H,PAINT_S); }
+var _groundCache={rot:-1, svg:""};
 function groundSvg(){
-  var cellsList=[], gx, gy, x, y;
+  var r=boardRot();
+  if(_groundCache.rot===r && _groundCache.svg) return _groundCache.svg;
+  var cellsList=[], gx, gy;
   var HW=ISO_SX*4.7, HH=ISO_SY*2;
   function diaPts(cc,fx){ var w2=HW*(fx||1), h2=HH*(fx||1);
     return (Math.round(cc.x*10)/10)+","+(Math.round((cc.y-h2)*10)/10)+" "+(Math.round((cc.x+w2)*10)/10)+","+(Math.round(cc.y*10)/10)+" "+(Math.round(cc.x*10)/10)+","+(Math.round((cc.y+h2)*10)/10)+" "+(Math.round((cc.x-w2)*10)/10)+","+(Math.round(cc.y*10)/10); }
-  /* 盤外はすべて「絵」で覆う：風景画（6マス拡張）＋最背面の深い森の絵。
-     手続き描画の木と樹冠パターンは廃止済み（図形の木では森に見えなかった）。 */
-  /* 盤外のフラット塗り（絵が読めない環境での景色の下地）：盤外地形モデル
-     の色で拡張格子全体を敷く。絵が読める環境では次の景色レイヤーに覆われる。 */
-  var outer="";
+  var defs="";
+  /* 拡張格子の全マス（盤面内11×14＋盤外へ6マス分＝23×26）を、盤面内と
+     まったく同じ方式（高さで持ち上がるフェザー付きパッチ＋薄い地形
+     ティント）で描く。盤外マスは鏡折りした盤面マスのテクスチャ・地形・
+     高さを使う（paintMatrixSrc／outerTerrain／outerHeight）ため、川・
+     草地・浅瀬・岩場・高台とマスの格子が盤面の端で途切れずに続き、
+     「盤面がそのまま広がっている」見た目になる。盤外は描画だけ：
+     DOMセル・移動・選択・地形効果は盤面内だけに存在する。 */
   for(gy=-PAINT_OY;gy<ROWS+PAINT_OY;gy++) for(gx=-PAINT_OX;gx<COLS+PAINT_OX;gx++){
-    if(gx>=0&&gx<COLS&&gy>=0&&gy<ROWS) continue;
-    outer+='<polygon points="'+diaPts(gCenter(gx,gy,0))+'" fill="'+groundFillTH(outerTerrain(gx,gy),outerHeight(gx,gy))+'"/>';
-  }
-  /* 盤外の景色：拡張格子全体の平行四辺形に、風景画を1枚のまま高さ0の
-     平面へ貼る。盤外はすべて森で、川は盤面の端で森に消える。平行
-     四辺形の縁はぼかしたマスクでフェザーし、下の遠景レイヤー（森）へ
-     溶け込ませる（硬い切り抜きの輪郭を出さない）。 */
-  var eA=gCenter(-PAINT_OX-0.5,-PAINT_OY-0.5,0), eB=gCenter(COLS+PAINT_OX-0.5,-PAINT_OY-0.5,0),
-      eC=gCenter(COLS+PAINT_OX-0.5,ROWS+PAINT_OY-0.5,0), eD=gCenter(-PAINT_OX-0.5,ROWS+PAINT_OY-0.5,0);
-  var extPts=gPt([eA.x,eA.y])+" "+gPt([eB.x,eB.y])+" "+gPt([eC.x,eC.y])+" "+gPt([eD.x,eD.y]);
-  var sA=gCenter(-SUR_OX-0.5,-SUR_OY-0.5,0), sB=gCenter(COLS+SUR_OX-0.5,-SUR_OY-0.5,0),
-      sC=gCenter(COLS+SUR_OX-0.5,ROWS+SUR_OY-0.5,0), sD=gCenter(-SUR_OX-0.5,ROWS+SUR_OY-0.5,0);
-  var surPts=gPt([sA.x,sA.y])+" "+gPt([sB.x,sB.y])+" "+gPt([sC.x,sC.y])+" "+gPt([sD.x,sD.y]);
-  var defs='<filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>'
-    +'<filter id="gsoft2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="24"/></filter>'
-    +'<mask id="gextm" maskUnits="userSpaceOnUse" x="-265" y="-300" width="1000" height="800"><polygon points="'+extPts+'" fill="#fff" filter="url(#gsoft)"/></mask>'
-    +'<mask id="gsurm" maskUnits="userSpaceOnUse" x="-265" y="-300" width="1000" height="800"><polygon points="'+surPts+'" fill="#fff" filter="url(#gsoft2)"/></mask>';
-  var surround='<g mask="url(#gsurm)"><image href="assets/map-surround.jpg" width="'+SUR_W+'" height="'+SUR_H+'" transform="'+paintMatrixFor(SUR_W,SUR_H,SUR_S)+'" preserveAspectRatio="none"/></g>';
-  var scenery='<g mask="url(#gextm)"><image href="assets/map-paint-wide.jpg" width="'+PAINT_W+'" height="'+PAINT_H+'" transform="'+paintMatrixWide()+'" preserveAspectRatio="none"/></g>';
-  /* 盤面内マス（従来どおり：高さで持ち上がるフェザー付きパッチ） */
-  for(y=0;y<ROWS;y++) for(x=0;x<COLS;x++){
-    var cc=gCenter(x,y,heightAt(x,y)); var hw=HW, hh=HH;
+    var inner=(gx>=0&&gx<COLS&&gy>=0&&gy<ROWS);
+    var h=inner?heightAt(gx,gy):outerHeight(gx,gy);
+    var fill=inner?groundFill(gx,gy):groundFillTH(outerTerrain(gx,gy),h);
+    var cc=gCenter(gx,gy,h); var hw=HW, hh=HH;
     var dia=diaPts(cc);
     /* クリップ用は中心から30%拡大した菱形：隣マスのテクスチャへ大きく重ね、
        その重なりを放射グラデーションのマスクでフェザーしてクロスフェード
        させる（ハードな切り貼りの継ぎ目を消し、一枚の風景として読ませる）。
        マスクは中心55%まで完全不透明、外周で透明へ落とす。 */
     var diaC=diaPts(cc,1.3);
-    var cid="gcp"+x+"-"+y, mid="gmk"+x+"-"+y, gid="gfg"+x+"-"+y;
+    var key=gx+"_"+gy;
+    var cid="gcp"+key, mid="gmk"+key, gid="gfg"+key;
     var gr=Math.round(Math.sqrt((hw*1.3)*(hw*1.3)+(hh*1.3)*(hh*1.3))*10)/10;
     var ccx=Math.round(cc.x*10)/10, ccy=Math.round(cc.y*10)/10;
     defs+='<clipPath id="'+cid+'"><polygon points="'+diaC+'"/></clipPath>'
       +'<radialGradient id="'+gid+'" gradientUnits="userSpaceOnUse" cx="'+ccx+'" cy="'+ccy+'" r="'+gr+'"><stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'
       +'<mask id="'+mid+'" maskUnits="userSpaceOnUse" x="'+(Math.round((cc.x-gr)*10)/10)+'" y="'+(Math.round((cc.y-gr)*10)/10)+'" width="'+(Math.round(gr*2*10)/10)+'" height="'+(Math.round(gr*2*10)/10)+'"><polygon points="'+diaC+'" fill="url(#'+gid+')"/></mask>';
-    cellsList.push({s:cc.s, h:'<polygon points="'+dia+'" fill="'+groundFill(x,y)+'"/>'
-      +'<g clip-path="url(#'+cid+')" mask="url(#'+mid+')"><image href="assets/map-paint-wide.jpg" width="'+PAINT_W+'" height="'+PAINT_H+'" transform="'+paintMatrix(x,y,cc)+'" preserveAspectRatio="none"/></g>'
-      +'<polygon points="'+dia+'" fill="'+groundFill(x,y)+'" opacity="0.08"/>'});
+    var mat;
+    if(inner){ mat=paintMatrix(gx,gy,cc); }
+    else{ var fx=foldIdx(gx,COLS), fy=foldIdx(gy,ROWS); mat=paintMatrixSrc(fx[0],fy[0],fx[1],fy[1],cc); }
+    cellsList.push({s:cc.s, h:'<polygon points="'+dia+'" fill="'+fill+'"/>'
+      +'<g clip-path="url(#'+cid+')" mask="url(#'+mid+')"><image href="assets/map-paint-wide.jpg" width="'+PAINT_W+'" height="'+PAINT_H+'" transform="'+mat+'" preserveAspectRatio="none"/></g>'
+      +'<polygon points="'+dia+'" fill="'+fill+'" opacity="0.08"/>'
+      /* 格子の続き：盤外マスにも盤面と同じピッチで淡い菱形の区切りを
+         重ね、タイルが外へ続いていることを読み取りやすくする（盤面内は
+         従来どおり区切り線なし＝絵と高さの段差で読ませる）。 */
+      +(inner?"":'<polygon points="'+dia+'" fill="none" stroke="rgba(43,32,12,0.16)" stroke-width="0.7"/>')});
   }
-  /* 盤面の輪郭：外周（高さ0の平面）に細い暗色の縁取りを描き、景色の中で
-     歩ける盤面の範囲が分かるようにする。絵の中の土の小道の縁取りと
-     重なって、盤面の境界を二重に示す。 */
+  /* 盤面の輪郭：タイルは盤外へ続いて見えるため、外周の縁取りは歩ける
+     範囲のかすかな手がかりとしてごく淡く描く（高さ0の平面）。 */
   var pA=gCenter(-0.5,-0.5,0), pB=gCenter(COLS-0.5,-0.5,0), pC=gCenter(COLS-0.5,ROWS-0.5,0), pD=gCenter(-0.5,ROWS-0.5,0);
-  var perim='<polygon points="'+gPt([pA.x,pA.y])+" "+gPt([pB.x,pB.y])+" "+gPt([pC.x,pC.y])+" "+gPt([pD.x,pD.y])+'" fill="none" stroke="rgba(43,32,12,0.45)" stroke-width="2.2" stroke-linejoin="round"/>';
+  var perim='<polygon points="'+gPt([pA.x,pA.y])+" "+gPt([pB.x,pB.y])+" "+gPt([pC.x,pC.y])+" "+gPt([pD.x,pD.y])+'" fill="none" stroke="rgba(43,32,12,0.16)" stroke-width="1.4" stroke-linejoin="round"/>';
   cellsList.sort(function(a,b){ return a.s-b.s; });
   /* 最背面：viewBox 全体を「深い森」の水彩画で覆う（その下の単色 rect は
-     絵が読めない環境向けの予備）。これにより全体表示で画面の隅まで
-     平らな色面や図形が残らない。 */
+     絵が読めない環境向けの予備）。タイルの平行四辺形が届かない画面の
+     隅のための遠景で、盤面に隣接する盤外はタイル延長が担う。 */
   var out='<svg class="iso-ground" viewBox="-265 -300 1000 800" preserveAspectRatio="none" aria-hidden="true"><defs>'+defs+'</defs><rect x="-265" y="-300" width="1000" height="800" fill="#22401f"/><image href="assets/map-forest-deep.jpg" x="-265" y="-300" width="1000" height="800" preserveAspectRatio="none"/><rect x="-265" y="-300" width="1000" height="800" fill="rgba(10,24,12,0.12)"/>';
-  out+=outer+surround+scenery;
   cellsList.forEach(function(it){ out+=it.h; });
-  return out+perim+'</svg>'; }
+  out+=perim+'</svg>';
+  _groundCache={rot:r, svg:out};
+  return out; }
 /* ============ 地形（固定レイアウト：川が奥行き方向に流れる） ============
    このデータ自体がマップの見た目の源泉（groundSvg がここから絵を生成する）。
    川の帯（W=浅瀬）が盤面の奥（y=0）から手前（y=9）へ中央を蛇行して流れ、
