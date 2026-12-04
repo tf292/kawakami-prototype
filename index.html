@@ -1076,6 +1076,7 @@ function render(){
   var app=$("app"); var nav=$("bottomnav");
   if(!G){ nav.classList.add("hidden"); app.className="wrap"; app.innerHTML='<div class="page-bg">'+viewSelect()+'</div>'; bindSelect(); return; }
   if(view==="battle"){ nav.classList.add("hidden"); app.className="wrap wide"; renderBattle(); return; }
+  if(view==="explore") preloadBattlePaint(); /* 戦闘で使う大きな絵を探索画面の表示中に先読みする */
   saveGame(); /* 拠点系の画面描画＝操作確定のタイミングで自動保存（戦闘中は保存しない） */
   var sceneView = (view==="home"||view==="tree"||view==="explore"||view==="care"||view==="careanim"||view==="careresult");
   app.className = sceneView ? "wrap wide" : "wrap";
@@ -2212,9 +2213,23 @@ function paintMatrixFor(w,h,s){
 }
 function paintMatrixWide(){ return paintMatrixFor(PAINT_W,PAINT_H,PAINT_S); }
 var _groundCache={rot:-1, svg:""};
+var _groundInnerCache={rot:-1, svg:""};
 function groundSvg(){
   var r=boardRot();
   if(_groundCache.rot===r && _groundCache.svg) return _groundCache.svg;
+  return groundBuild(true);
+}
+/* 盤面内だけの軽量版（戦闘の初回表示専用）：盤外444マスぶんのマスク付き
+   全面画パッチを初回描画から外し、戦闘画面をまず盤面内154マスで即座に
+   起動させる。盤外を含む完全版は groundForRender が初回表示の直後に
+   非同期で差し替えるため、最終的な見た目は完全版と同一になる。 */
+function groundSvgInner(){
+  var r=boardRot();
+  if(_groundInnerCache.rot===r && _groundInnerCache.svg) return _groundInnerCache.svg;
+  return groundBuild(false);
+}
+function groundBuild(full){
+  var r=boardRot();
   var cellsList=[], gx, gy;
   var HW=ISO_SX*4.7, HH=ISO_SY*2;
   function diaPts(cc,fx){ var w2=HW*(fx||1), h2=HH*(fx||1);
@@ -2229,6 +2244,7 @@ function groundSvg(){
      DOMセル・移動・選択・地形効果は盤面内だけに存在する。 */
   for(gy=-PAINT_OY;gy<ROWS+PAINT_OY;gy++) for(gx=-PAINT_OX;gx<COLS+PAINT_OX;gx++){
     var inner=(gx>=0&&gx<COLS&&gy>=0&&gy<ROWS);
+    if(!full && !inner) continue; /* 軽量版は盤面内だけを描く（盤外は森の遠景層が受ける） */
     var h=inner?heightAt(gx,gy):outerHeight(gx,gy);
     var fill=inner?groundFill(gx,gy):groundFillTH(outerTerrain(gx,gy),h);
     var cc=gCenter(gx,gy,h); var hw=HW, hh=HH;
@@ -2267,8 +2283,40 @@ function groundSvg(){
   var out='<svg class="iso-ground" viewBox="-265 -300 1000 800" preserveAspectRatio="none" aria-hidden="true"><defs>'+defs+'</defs><rect x="-265" y="-300" width="1000" height="800" fill="#22401f"/><image href="assets/map-forest-deep.jpg" x="-265" y="-300" width="1000" height="800" preserveAspectRatio="none"/><rect x="-265" y="-300" width="1000" height="800" fill="rgba(10,24,12,0.12)"/>';
   cellsList.forEach(function(it){ out+=it.h; });
   out+=perim+'</svg>';
-  _groundCache={rot:r, svg:out};
+  if(full) _groundCache={rot:r, svg:out}; else _groundInnerCache={rot:r, svg:out};
   return out; }
+/* ============ 戦闘の起動を軽くする：地面の2段階描画と事前読み込み ============
+   盤外拡張で地面SVGは598マス×（マスク＋全面画4600×5200の貼り付け）に
+   増え、実機では戦闘の初回描画がこの処理に塞がれて「戦闘画面が起動
+   しない」状態になっていた。対策は見た目と仕組みを変えない範囲で：
+   (1) 初回は盤面内だけの軽量版で即座に表示し、盤外を含む完全版は
+       表示直後に非同期で差し替える（差し替え後は従来どおり完全版を
+       キャッシュから使う）。回転で新しい向きになった場合も同じ手順。
+   (2) 探索画面（戦闘の直前の画面）を表示した時点で、戦闘で使う大きな
+       絵2枚を先読みして、取得とデコードを戦闘開始の裏側に回す。 */
+var _groundPendingRot=-1;
+function groundForRender(){
+  var r=boardRot();
+  if(_groundCache.rot===r && _groundCache.svg) return _groundCache.svg;
+  if(_groundPendingRot!==r){
+    _groundPendingRot=r;
+    setTimeout(function(){
+      _groundPendingRot=-1;
+      if(!B || boardRot()!==r) return; /* 戦闘終了／さらに回転していたら差し替えない */
+      var full=groundSvg();
+      var el=document.querySelector(".iso-ground");
+      if(el) el.outerHTML=full; /* 地面だけを差し替える（カメラ・メニュー等の状態には触らない） */
+    }, 80);
+  }
+  return groundSvgInner();
+}
+var _battlePaintPreloaded=false;
+function preloadBattlePaint(){
+  if(_battlePaintPreloaded) return; _battlePaintPreloaded=true;
+  try{
+    ["assets/map-paint-wide.jpg","assets/map-forest-deep.jpg"].forEach(function(src){ var im=new Image(); im.src=src; });
+  }catch(e){ /* 先読みできなくても戦闘はそのまま起動する */ }
+}
 /* ============ 地形（固定レイアウト：川が奥行き方向に流れる） ============
    このデータ自体がマップの見た目の源泉（groundSvg がここから絵を生成する）。
    川の帯（W=浅瀬）が盤面の奥（y=0）から手前（y=9）へ中央を蛇行して流れ、
@@ -3138,7 +3186,7 @@ function renderBattle(){
   if(!B.over && B.retreatAsk){
     retreat='<div class="b-result"><h3>撤退しますか？</h3><p style="font-size:calc(var(--k)*13.5);line-height:1.7">戦闘を終了して拠点へ戻ります。<br>素材などの報酬は得られません。探索のターンは通常どおり1つ進みます。</p><div style="display:flex;gap:calc(var(--k)*10)"><button class="btn gold" id="btn-retreat-ok" style="flex:1">撤退する</button><button class="btn ghost" id="btn-retreat-no" style="flex:1;background:transparent;color:#eef3e6;border-color:rgba(120,200,210,.6)">やめる</button></div></div>';
   }
-  var ground=groundSvg();
+  var ground=groundForRender();
   app.innerHTML='<div class="battle-scene">'
    +'<aside class="b-status" id="b-status">'+statusPanelHtml()+'</aside>'
    +'<aside class="b-side">'+sideHtml+'</aside>'
